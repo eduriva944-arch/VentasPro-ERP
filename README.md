@@ -22,3 +22,11 @@ Backend y sistema de gestión empresarial desarrollado en **C# / .NET (ASP.NET C
 * **Base de Datos:** Microsoft SQL Server (T-SQL)
 * **Seguridad y Calidad:** JWT, BCrypt (`PasswordHash`), Unit of Work, Manejo global de excepciones
 * **Modelado:** UML, DER (Draw.io)
+
+## Estado del Proyecto y Próximas Mejoras (Roadmap)
+🚧 **En desarrollo activo** — El núcleo del backend (API REST, modelo relacional de 13 entidades, control de recetas/stock, caja y auditoría) se encuentra funcional y en constante evolución.
+
+* **Próximas implementaciones:**
+  * Módulo de compras a proveedores y reposición automática por punto de pedido.
+  * Pruebas unitarias y de integración automatizadas (`xUnit`).
+  * Despliegue en entorno productivo (*Docker* / nube) y conexión con interfaz web frontend.
