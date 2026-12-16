@@ -1,0 +1,313 @@
+@MeltPizza.API_HostAddress = https://localhost:7172
+
+### =========================================================================
+### MÓDULO 1: PRODUCTOS
+### =========================================================================
+
+### 1. Listar todos los productos activos (GET)
+GET {{MeltPizza.API_HostAddress}}/api/Producto
+Accept: application/json
+
+###
+
+### 2. Obtener un producto por ID (GET)
+GET {{MeltPizza.API_HostAddress}}/api/Producto/1
+Accept: application/json
+
+###
+
+### 3. Crear un nuevo producto (POST)
+POST {{MeltPizza.API_HostAddress}}/api/Producto
+Content-Type: application/json
+Accept: application/json
+
+{
+  "nombre": "Pizza Fugazzeta Rellena",
+  "categoria": "Pizzas",
+  "precio": 14500.00
+}
+
+###
+
+### 4. Actualizar un producto existente (PUT)
+PUT {{MeltPizza.API_HostAddress}}/api/Producto/1
+Content-Type: application/json
+Accept: application/json
+
+{
+  "nombre": "Pizza Muzzarella Grande",
+  "categoria": "Pizzas",
+  "precio": 12000.00,
+  "activo": true
+}
+
+###
+
+### 5. Desactivar un producto (DELETE lógico)
+DELETE {{MeltPizza.API_HostAddress}}/api/Producto/3
+Accept: application/json
+
+### =========================================================================
+### MÓDULO 2: INSUMOS Y STOCK
+### =========================================================================
+
+### 6. Listar todos los insumos (GET)
+GET {{MeltPizza.API_HostAddress}}/api/Insumo
+Accept: application/json
+
+###
+
+### 7. Consultar insumos debajo del punto de pedido / stock crítico (GET)
+GET {{MeltPizza.API_HostAddress}}/api/Insumo/stock-bajo
+Accept: application/json
+
+###
+
+### 8. Crear un nuevo insumo (POST)
+POST {{MeltPizza.API_HostAddress}}/api/Insumo
+Content-Type: application/json
+Accept: application/json
+
+{
+  "nombre": "Queso parmesano",
+  "unidadMedida": "kg",
+  "stockActual": 20.0,
+  "puntoPedido": 6
+}
+
+###
+
+### 9. Registrar ajuste manual de stock (POST - mermas / vencimientos / diferencias)
+PATCH {{MeltPizza.API_HostAddress}}/api/Insumo/14/stock?variacion=24&usuarioId=1&motivo=Stock%20inicial%20al%20registrar%20insumo
+Accept: application/json
+
+###
+
+### 9b. Consultar movimientos de stock de un insumo (GET)
+GET {{MeltPizza.API_HostAddress}}/api/Insumo/1/movimientos
+Accept: application/json
+
+###
+
+# ## 9c. Desactivar un insumo temporal (PATCH - baja lógica)
+PATCH {{MeltPizza.API_HostAddress}}/api/Insumo/2/desactivar
+Accept: application/json
+
+
+### 9d. Reactivar un insumo (PATCH - alta lógica)
+PATCH {{MeltPizza.API_HostAddress}}/api/Insumo/2/activar
+Accept: application/json
+
+###
+
+### 9e. Dar de baja / eliminar lógicamente un insumo (DELETE)
+DELETE {{MeltPizza.API_HostAddress}}/api/Insumo/2
+Accept: application/json
+
+### =========================================================================
+### MÓDULO 3: RECETAS (PRODUCTO - INSUMO)
+### =========================================================================
+
+### 10. Ver la receta completa de un producto (GET)
+GET {{MeltPizza.API_HostAddress}}/api/Receta/producto/1
+Accept: application/json
+
+###
+
+### 11. Agregar o actualizar un ingrediente en una receta (POST)
+POST {{MeltPizza.API_HostAddress}}/api/Receta?productoId=1&insumoId=1&cantidadRequerida=0.30
+Accept: application/json
+
+###
+
+### 12. Quitar un ingrediente de una receta (DELETE)
+DELETE {{MeltPizza.API_HostAddress}}/api/Receta/producto/1/insumo/4
+Accept: application/json
+
+### =========================================================================
+### MÓDULO 4: PEDIDOS Y COMANDAS (CON DESCUENTO Y REPOSICIÓN DE STOCK)
+### =========================================================================
+
+### 13. Listar todos los pedidos (GET)
+GET {{MeltPizza.API_HostAddress}}/api/Pedido
+Accept: application/json
+
+###
+
+### 14. Consultar un pedido específico por ID (GET)
+GET {{MeltPizza.API_HostAddress}}/api/Pedido/1
+Accept: application/json
+
+###
+
+### 15. Crear un pedido de $48.000 para probar pagos divididos (POST)
+# Ajustá productoId y cantidad según tus precios para que sume $48.000 y anotá el "id" devuelto
+POST {{MeltPizza.API_HostAddress}}/api/Pedido
+Content-Type: application/json
+Accept: application/json
+
+{
+  "canal": "Mostrador",
+  "modalidad": "Retiro",
+  "direccionEntrega": null,
+  "clienteId": null,
+  "usuarioRegistroId": 1,
+  "plataformaId": null,
+  "items": [
+    {
+      "productoId": 1,
+      "cantidad": 4,
+      "observaciones": "Bien cocidas"
+    }
+  ]
+}
+
+###
+
+### 16. Cambiar el estado de un pedido en cocina (PATCH)
+# Valores válidos: Pendiente, EnPreparacion, Listo, EnCamino, Entregado, Cancelado
+PATCH {{MeltPizza.API_HostAddress}}/api/Pedido/1/estado?nuevoEstado=EnPreparacion
+Accept: application/json
+
+###
+
+### 17. Marcar pedido como Entregado (PATCH)
+PATCH {{MeltPizza.API_HostAddress}}/api/Pedido/1/estado?nuevoEstado=Entregado
+Accept: application/json
+
+###
+
+### 17b. Cancelar un pedido y verificar reposición automática de stock (PATCH)
+PATCH {{MeltPizza.API_HostAddress}}/api/Pedido/1/estado?nuevoEstado=Cancelado
+Accept: application/json
+
+### =========================================================================
+### MÓDULO 5: CAJA Y PAGOS (SOPORTE DE PAGOS PARCIALES Y ARQUEO DE EFECTIVO)
+### =========================================================================
+
+### 18. Listar todas las cajas históricas (GET)
+GET {{MeltPizza.API_HostAddress}}/api/Caja
+Accept: application/json
+
+###
+
+### 19. Consultar si hay una caja abierta actualmente (GET)
+GET {{MeltPizza.API_HostAddress}}/api/Caja/abierta
+Accept: application/json
+
+###
+
+### 20. Listar todos los pagos registrados (GET)
+GET {{MeltPizza.API_HostAddress}}/api/Pago
+Accept: application/json
+
+###
+
+### 21. Ver todos los pagos de un pedido específico (GET)
+GET {{MeltPizza.API_HostAddress}}/api/Pago/pedido/13
+Accept: application/json
+
+###
+
+### 22. Ver todos los pagos de una caja específica (GET)
+GET {{MeltPizza.API_HostAddress}}/api/Pago/caja/4
+Accept: application/json
+
+### -------------------------------------------------------------------------
+### BATERÍA DE PRUEBAS EN ORDEN (26 a 33) - PAGOS DIVIDIDOS Y CIERRE DE CAJA
+### (Antes de arrancar la 26, asegurate de que no haya ninguna caja abierta)
+### (Reemplazá "pedidoId": 13 por el ID real del pedido creado en el paso 15)
+### -------------------------------------------------------------------------
+
+### 26. Intentar cobrar un pedido SIN caja abierta (debe dar 400 Bad Request)
+POST {{MeltPizza.API_HostAddress}}/api/Pago
+Content-Type: application/json
+Accept: application/json
+
+{
+  "pedidoId": 13,
+  "importe": 48000,
+  "medioPago": "Efectivo"
+}
+
+###
+
+### 27. Abrir caja del turno con $20.000 iniciales (debe dar 200 OK - anotá el ID)
+POST {{MeltPizza.API_HostAddress}}/api/Caja/abrir
+Content-Type: application/json
+Accept: application/json
+
+{
+  "usuarioAperturaId": 1,
+  "montoInicial": 20000
+}
+
+###
+
+### 28. Intentar abrir una segunda caja en simultáneo (debe dar 400 Bad Request)
+POST {{MeltPizza.API_HostAddress}}/api/Caja/abrir
+Content-Type: application/json
+Accept: application/json
+
+{
+  "usuarioAperturaId": 2,
+  "montoInicial": 10000
+}
+
+###
+
+### 29. Primer pago parcial: $24.000 en Efectivo (debe dar 200 OK)
+POST {{MeltPizza.API_HostAddress}}/api/Pago
+Content-Type: application/json
+Accept: application/json
+
+{
+  "pedidoId": 13,
+  "importe": 24000,
+  "medioPago": "Efectivo"
+}
+
+###
+
+### 30. Segundo pago parcial: $24.000 por MercadoPago (debe dar 200 OK)
+POST {{MeltPizza.API_HostAddress}}/api/Pago
+Content-Type: application/json
+Accept: application/json
+
+{
+  "pedidoId": 13,
+  "importe": 24000,
+  "medioPago": "MercadoPago"
+}
+
+###
+
+### 31. Intentar cobrar de nuevo el pedido ya saldado (debe dar 400 Bad Request)
+POST {{MeltPizza.API_HostAddress}}/api/Pago
+Content-Type: application/json
+Accept: application/json
+
+{
+  "pedidoId": 13,
+  "importe": 1000,
+  "medioPago": "Efectivo"
+}
+
+###
+
+### 32. Consultar la caja abierta actual (debe dar totalPagosAprobados: 48000 y saldoEsperado: 44000)
+GET {{MeltPizza.API_HostAddress}}/api/Caja/abierta
+Accept: application/json
+
+###
+
+### 33. Cerrar la caja declarando $44.000 físicos en cajón (debe dar 200 OK con diferencia: 0)
+# Reemplazá el 4 por el ID real de la caja que abriste en el punto 27
+PATCH {{MeltPizza.API_HostAddress}}/api/Caja/4/cerrar
+Content-Type: application/json
+Accept: application/json
+
+{
+  "usuarioCierreId": 1,
+  "montoFinalDeclarado": 44000
+}
