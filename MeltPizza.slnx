@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="MeltPizza.API/MeltPizza.API.csproj" />
+  <Project Path="MeltPizza.BLL/MeltPizza.BLL.csproj" />
+  <Project Path="MeltPizza.DAL/MeltPizza.DAL.csproj" />
+  <Project Path="MeltPizza.Entity/MeltPizza.Entity.csproj" />
+</Solution>
